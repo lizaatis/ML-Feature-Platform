@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: novatech-ml
+  labels:
+    app: api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+      - name: api
+        image: novatech-api:latest
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef:
+            name: app-config
+        env:
+        - name: REDIS_ADDR
+          value: "redis:6379"
+        - name: API_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: API_PORT
+        - name: METRICS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: METRICS_PORT_API
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 2114
+          name: metrics
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+        livenessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: novatech-ml
+  labels:
+    app: api
+spec:
+  selector:
+    app: api
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+    name: http
+  - port: 2114
+    targetPort: 2114
+    protocol: TCP
+    name: metrics
+  type: LoadBalancer
+  # For local/minikube, use NodePort instead:
+  # type: NodePort
+  # ports:
+  # - port: 8080
+  #   targetPort: 8080
+  #   nodePort: 30080
+
+
+

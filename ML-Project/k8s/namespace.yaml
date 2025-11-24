@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: novatech-ml
+  labels:
+    name: novatech-ml
+    project: ml-feature-platform
+
+
+

@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redpanda
+  namespace: novatech-ml
+  labels:
+    app: redpanda
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redpanda
+  template:
+    metadata:
+      labels:
+        app: redpanda
+    spec:
+      containers:
+      - name: redpanda
+        image: docker.redpanda.com/redpandadata/redpanda:latest
+        command:
+          - /usr/bin/rpk
+          - redpanda
+          - start
+          - --kafka-addr
+          - internal://0.0.0.0:9092
+          - --advertise-kafka-addr
+          - internal://redpanda:9092
+          - --smp
+          - "1"
+          - --memory
+          - 1G
+          - --mode
+          - dev-container
+        ports:
+        - containerPort: 9092
+          name: kafka
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "200m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        volumeMounts:
+        - name: redpanda-data
+          mountPath: /var/lib/redpanda/data
+      volumes:
+      - name: redpanda-data
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redpanda
+  namespace: novatech-ml
+  labels:
+    app: redpanda
+spec:
+  selector:
+    app: redpanda
+  ports:
+  - port: 9092
+    targetPort: 9092
+    protocol: TCP
+    name: kafka
+  type: ClusterIP
+
+
+

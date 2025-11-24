@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: novatech-ml
+data:
+  KAFKA_BROKERS: "redpanda:9092"
+  KAFKA_TOPIC: "user-events"
+  REDIS_ADDR: "redis:6379"
+  REDIS_PASSWORD: ""
+  EVENTS_PER_SECOND: "10"
+  WINDOW_SIZE_MINUTES: "60"
+  CONSUMER_GROUP: "feature-aggregator"
+  API_PORT: "8080"
+  METRICS_PORT_PRODUCER: "2112"
+  METRICS_PORT_AGGREGATOR: "2113"
+  METRICS_PORT_API: "2114"
+
+
+
